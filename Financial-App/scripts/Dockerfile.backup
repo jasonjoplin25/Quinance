@@ -1,0 +1,25 @@
+FROM postgres:15-alpine
+
+# Install required packages
+RUN apk add --no-cache \
+    bash \
+    curl \
+    aws-cli \
+    gzip \
+    findutils
+
+# Create backup directory
+RUN mkdir -p /backups
+
+# Copy backup scripts
+COPY backup.sh /usr/local/bin/backup.sh
+COPY restore.sh /usr/local/bin/restore.sh
+
+# Make scripts executable
+RUN chmod +x /usr/local/bin/backup.sh /usr/local/bin/restore.sh
+
+# Create cron job for automated backups
+RUN echo "0 2 * * * /usr/local/bin/backup.sh" | crontab -
+
+# Default command runs backup script
+CMD ["/usr/local/bin/backup.sh"]
